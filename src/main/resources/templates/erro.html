@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erro</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao estreito">
+  <h1 th:text="${titulo}">Erro</h1>
+  <div class="alerta erro" th:text="${mensagem}" role="alert"></div>
+  <p><a class="voltar" th:href="@{/}">← Voltar ao início</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de Médicos</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao">
+  <h1>Lista de Médicos</h1>
+
+  <div class="alerta ok" th:if="${sucesso}" th:text="${sucesso}" role="status"></div>
+
+  <div class="tabela-wrap" th:if="${!medicos.isEmpty()}">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th><th>Email</th><th>CPF</th><th>CRM</th><th>Especialidades</th><th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="medico : ${medicos}">
+          <td th:text="${medico.nome}"></td>
+          <td th:text="${medico.email}"></td>
+          <td th:text="${medico.cpf}"></td>
+          <td th:text="${medico.crm}"></td>
+          <td>
+            <span class="chip" th:each="esp : ${medico.especialidades}" th:text="${esp.descricao}"></span>
+          </td>
+          <td class="acoes">
+            <a th:href="@{/editarMedico(id=${medico.id})}">Editar</a>
+            <a th:href="@{/removerMedico(id=${medico.id})}"
+               onclick="return confirm('Confirma a remoção?')">Remover</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vazio" th:if="${medicos.isEmpty()}">
+    Nenhum médico cadastrado. <a class="voltar" th:href="@{/cadastrarMedico}">Cadastrar o primeiro</a>
+  </p>
+
+  <p><a class="voltar" th:href="@{/}">← Voltar</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Médico cadastrado</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao estreito">
+  <h1>Médico cadastrado</h1>
+  <div class="alerta ok" role="status">O cadastro foi salvo com sucesso.</div>
+  <div class="rodape-form">
+    <a class="voltar" th:href="@{/cadastrarMedico}">Cadastrar outro médico</a>
+    <a class="botao" th:href="@{/listarTodosMedicos}">Ver listagem</a>
+  </div>
+</main>
+</body>
+</html>

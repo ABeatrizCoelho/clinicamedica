@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica Médica</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao">
+  <h1>Clínica Médica</h1>
+  <p class="sub">Sistema institucional para gerenciamento de médicos e diagnósticos.</p>
+  <div class="atalhos">
+    <section class="atalho">
+      <div class="icone" aria-hidden="true">⚕</div>
+      <h2>Cadastro de Médicos</h2>
+      <p>Realize o cadastro de novos profissionais médicos, incluindo dados pessoais e especialidades.</p>
+      <a class="botao" th:href="@{/cadastrarMedico}">Acessar Cadastro</a>
+    </section>
+    <section class="atalho">
+      <div class="icone" aria-hidden="true">⌘</div>
+      <h2>Listagem de Médicos</h2>
+      <p>Consulte todos os médicos cadastrados no sistema e visualize rapidamente as informações registradas.</p>
+      <a class="botao" th:href="@{/listarTodosMedicos}">Visualizar Médicos</a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

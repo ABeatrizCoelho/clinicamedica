@@ -1,0 +1,12 @@
+br\edu\utfpr\td\tsi\clinica\medica\persistencia\MongoDbMedicoDao.class
+br\edu\utfpr\td\tsi\clinica\medica\persistencia\MedicoDao.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\Especialidade.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\ValidadorDeMedico.class
+br\edu\utfpr\td\tsi\clinica\medica\controle\TratadorDeExcecoes.class
+br\edu\utfpr\td\tsi\clinica\medica\Main.class
+br\edu\utfpr\td\tsi\clinica\medica\controle\MedicoControle.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\RecursoNaoEncontradoException.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\ValidacaoException.class
+br\edu\utfpr\td\tsi\clinica\medica\controle\InicioControle.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\CpfUtil.class
+br\edu\utfpr\td\tsi\clinica\medica\dominio\Medico.class

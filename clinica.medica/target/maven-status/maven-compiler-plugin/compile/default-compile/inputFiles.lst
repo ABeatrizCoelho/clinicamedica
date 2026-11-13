@@ -1,0 +1,12 @@
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\controle\InicioControle.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\controle\MedicoControle.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\controle\TratadorDeExcecoes.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\CpfUtil.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\Especialidade.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\Medico.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\RecursoNaoEncontradoException.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\ValidacaoException.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\dominio\ValidadorDeMedico.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\Main.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\persistencia\MedicoDao.java
+C:\Users\biaE\Downloads\clinica.medica\src\main\java\br\edu\utfpr\td\tsi\clinica\medica\persistencia\MongoDbMedicoDao.java
