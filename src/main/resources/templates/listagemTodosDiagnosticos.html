@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de Diagnósticos</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao">
+  <h1>Consulta de Diagnósticos</h1>
+  <div class="alerta ok" th:if="${sucesso}" th:text="${sucesso}" role="status"></div>
+
+  <form class="filtros" th:action="@{/listarTodosDiagnosticos}" method="get">
+    <h2 class="secao">Filtrar atendimentos</h2>
+    <div class="grade-campos">
+      <div>
+        <label class="campo" for="medicoId">Médico responsável</label>
+        <select id="medicoId" name="medicoId">
+          <option value="">Todos os médicos</option>
+          <option th:each="medico : ${medicos}" th:value="${medico.id}"
+                  th:text="|${medico.nome} (CRM ${medico.crm})|" th:selected="${medico.id == medicoId}"></option>
+        </select>
+      </div>
+      <div>
+        <label class="campo" for="pacienteId">Paciente</label>
+        <select id="pacienteId" name="pacienteId">
+          <option value="">Todos os pacientes</option>
+          <option th:each="paciente : ${pacientes}" th:value="${paciente.id}"
+                  th:text="|${paciente.nome} (CPF ${paciente.cpf})|" th:selected="${paciente.id == pacienteId}"></option>
+        </select>
+      </div>
+      <div>
+        <label class="campo" for="tipo">Tipo de atendimento</label>
+        <select id="tipo" name="tipo">
+          <option value="">Todos os tipos</option>
+          <option th:each="item : ${tipos}" th:value="${item.name()}"
+                  th:text="${item.descricao}" th:selected="${item == tipo}"></option>
+        </select>
+      </div>
+    </div>
+    <div class="botoes-filtro">
+      <button class="botao" type="submit">Filtrar</button>
+      <a class="voltar" th:if="${filtrado}" th:href="@{/listarTodosDiagnosticos}">Limpar filtros</a>
+    </div>
+  </form>
+
+  <div class="tabela-wrap" th:unless="${diagnosticos.isEmpty()}">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Data e hora</th>
+          <th scope="col">Paciente</th>
+          <th scope="col">Médico</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">CID-10</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="diagnostico : ${diagnosticos}">
+          <td th:text="${#temporals.format(diagnostico.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+          <td th:text="${nomesPacientes[diagnostico.pacienteId]} ?: 'Paciente indisponível'"></td>
+          <td th:text="${nomesMedicos[diagnostico.medicoId]} ?: 'Médico indisponível'"></td>
+          <td><span class="chip" th:text="${diagnostico.tipoAtendimento.descricao}"></span></td>
+          <td th:text="${diagnostico.cid10} ?: '—'"></td>
+          <td class="acoes">
+            <a th:href="@{/detalharDiagnostico(id=${diagnostico.id})}">Detalhes</a>
+            <a th:href="@{/editarDiagnostico(id=${diagnostico.id})}">Editar</a>
+            <form th:action="@{/removerDiagnostico}" method="post"
+                  onsubmit="return confirm('Confirma a remoção deste diagnóstico?')">
+              <input type="hidden" name="id" th:value="${diagnostico.id}">
+              <button class="acao-remover" type="submit">Remover</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="vazio" th:if="${diagnosticos.isEmpty()}"
+     th:text="${filtrado} ? 'Nenhum diagnóstico corresponde aos filtros.' : 'Nenhum diagnóstico registrado.'"></p>
+  <div class="rodape-form">
+    <a class="voltar" th:href="@{/}">← Voltar ao início</a>
+    <a class="botao" th:href="@{/cadastrarDiagnostico}">Novo diagnóstico</a>
+  </div>
+</main>
+</body>
+</html>

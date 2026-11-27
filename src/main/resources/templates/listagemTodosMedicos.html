@@ -30,8 +30,11 @@
           </td>
           <td class="acoes">
             <a th:href="@{/editarMedico(id=${medico.id})}">Editar</a>
-            <a th:href="@{/removerMedico(id=${medico.id})}"
-               onclick="return confirm('Confirma a remoção?')">Remover</a>
+            <form th:action="@{/removerMedico}" method="post"
+                  onsubmit="return confirm('Confirma a remoção deste médico?')">
+              <input type="hidden" name="id" th:value="${medico.id}">
+              <button class="acao-remover" type="submit">Remover</button>
+            </form>
           </td>
         </tr>
       </tbody>

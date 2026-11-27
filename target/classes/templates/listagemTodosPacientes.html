@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de Pacientes</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao">
+  <h1>Lista de Pacientes</h1>
+  <div class="alerta ok" th:if="${sucesso}" th:text="${sucesso}" role="status"></div>
+
+  <div class="tabela-wrap" th:unless="${pacientes.isEmpty()}">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Nome e CPF</th>
+          <th scope="col">Nascimento</th>
+          <th scope="col">Contato</th>
+          <th scope="col">Endereço</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="paciente : ${pacientes}" th:with="endereco=${paciente.endereco}">
+          <td>
+            <strong th:text="${paciente.nome}"></strong>
+            <span class="linha-secundaria" th:text="${paciente.cpf}"></span>
+          </td>
+          <td th:text="${#temporals.format(paciente.dataNascimento, 'dd/MM/yyyy')}"></td>
+          <td>
+            <span th:text="${paciente.email}"></span>
+            <span class="linha-secundaria" th:text="${paciente.telefone}"></span>
+          </td>
+          <td>
+            <span th:text="|${endereco.logradouro}, ${endereco.numero}|"></span>
+            <span class="linha-secundaria" th:if="${endereco.complemento}" th:text="${endereco.complemento}"></span>
+            <span class="linha-secundaria" th:text="|${endereco.bairro} · ${endereco.cidade}/${endereco.uf}|"></span>
+            <span class="linha-secundaria" th:text="${endereco.cep}"></span>
+          </td>
+          <td class="acoes">
+            <a th:href="@{/editarPaciente(id=${paciente.id})}">Editar</a>
+            <form th:action="@{/removerPaciente}" method="post"
+                  onsubmit="return confirm('Confirma a remoção deste paciente?')">
+              <input type="hidden" name="id" th:value="${paciente.id}">
+              <button class="acao-remover" type="submit">Remover</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vazio" th:if="${pacientes.isEmpty()}">Nenhum paciente cadastrado.</p>
+
+  <div class="rodape-form">
+    <a class="voltar" th:href="@{/}">← Voltar ao início</a>
+    <a class="botao" th:href="@{/cadastrarPaciente}">Novo paciente</a>
+  </div>
+</main>
+</body>
+</html>

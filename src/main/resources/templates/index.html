@@ -9,19 +9,22 @@
 <body>
 <main class="cartao">
   <h1>Clínica Médica</h1>
-  <p class="sub">Sistema institucional para gerenciamento de médicos e diagnósticos.</p>
+  <p class="sub">Gerencie médicos, pacientes e diagnósticos.</p>
   <div class="atalhos">
     <section class="atalho">
-      <div class="icone" aria-hidden="true">⚕</div>
-      <h2>Cadastro de Médicos</h2>
-      <p>Realize o cadastro de novos profissionais médicos, incluindo dados pessoais e especialidades.</p>
-      <a class="botao" th:href="@{/cadastrarMedico}">Acessar Cadastro</a>
+      <h2>Médicos</h2>
+      <a class="botao" th:href="@{/cadastrarMedico}">Cadastrar médico</a>
+      <a class="botao secundario" th:href="@{/listarTodosMedicos}">Consultar médicos</a>
     </section>
     <section class="atalho">
-      <div class="icone" aria-hidden="true">⌘</div>
-      <h2>Listagem de Médicos</h2>
-      <p>Consulte todos os médicos cadastrados no sistema e visualize rapidamente as informações registradas.</p>
-      <a class="botao" th:href="@{/listarTodosMedicos}">Visualizar Médicos</a>
+      <h2>Pacientes</h2>
+      <a class="botao" th:href="@{/cadastrarPaciente}">Cadastrar paciente</a>
+      <a class="botao secundario" th:href="@{/listarTodosPacientes}">Consultar pacientes</a>
+    </section>
+    <section class="atalho">
+      <h2>Diagnósticos</h2>
+      <a class="botao" th:href="@{/cadastrarDiagnostico}">Registrar diagnóstico</a>
+      <a class="botao secundario" th:href="@{/listarTodosDiagnosticos}">Consultar diagnósticos</a>
     </section>
   </div>
 </main>

@@ -2,6 +2,7 @@ package br.edu.utfpr.td.tsi.clinica.medica.controle;
 
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.Especialidade;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.Medico;
+import br.edu.utfpr.td.tsi.clinica.medica.dominio.RegistroClinico;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.RecursoNaoEncontradoException;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.ValidadorDeMedico;
 import br.edu.utfpr.td.tsi.clinica.medica.persistencia.MedicoDao;
@@ -26,6 +27,9 @@ public class MedicoControle {
 
   @Autowired
   private ValidadorDeMedico validador;
+
+  @Autowired
+  private RegistroClinico registro;
 
 
   @GetMapping("/cadastrarMedico")
@@ -83,11 +87,9 @@ public class MedicoControle {
   }
 
 
-  @GetMapping("/removerMedico")
+  @PostMapping("/removerMedico")
   public String removerMedico(@RequestParam String id, RedirectAttributes redirect) {
-    if (!medicoDao.remover(id)) {
-      throw new RecursoNaoEncontradoException("O médico já foi removido ou não existe.");
-    }
+    registro.removerMedico(id);
     redirect.addFlashAttribute("sucesso", "Médico removido.");
     return "redirect:/listarTodosMedicos";
   }

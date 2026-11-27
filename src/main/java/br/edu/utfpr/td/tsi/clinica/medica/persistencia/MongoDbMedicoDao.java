@@ -2,12 +2,11 @@ package br.edu.utfpr.td.tsi.clinica.medica.persistencia;
 
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.Especialidade;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.Medico;
+import br.edu.utfpr.td.tsi.clinica.medica.dominio.RecursoNaoEncontradoException;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.ValidacaoException;
 import com.mongodb.ErrorCategory;
 import com.mongodb.MongoException;
 import com.mongodb.MongoWriteException;
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.CountOptions;
 import com.mongodb.client.model.Filters;
@@ -15,12 +14,11 @@ import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Sorts;
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -31,14 +29,10 @@ public class MongoDbMedicoDao implements MedicoDao {
 
   private static final Logger log = LoggerFactory.getLogger(MongoDbMedicoDao.class);
 
-  private final MongoClient mongoClient;
   private final MongoCollection<Document> collection;
 
-  public MongoDbMedicoDao(
-      @Value("${mongodb.uri:mongodb://localhost:27017/?serverSelectionTimeoutMS=3000}") String uri,
-      @Value("${mongodb.database:clinica-medica}") String banco) {
-    this.mongoClient = MongoClients.create(uri);
-    this.collection = mongoClient.getDatabase(banco).getCollection("medico");
+  public MongoDbMedicoDao(MongoDatabaseFactory banco) {
+    this.collection = banco.getMongoDatabase().getCollection("medico");
   }
 
 
@@ -52,11 +46,6 @@ public class MongoDbMedicoDao implements MedicoDao {
     } catch (MongoException e) {
       log.warn("Não foi possível criar os índices únicos agora: {}", e.getMessage());
     }
-  }
-
-  @PreDestroy
-  void fechar() {
-    mongoClient.close();
   }
 
   @Override
@@ -74,7 +63,9 @@ public class MongoDbMedicoDao implements MedicoDao {
     try {
       Bson filtro = Filters.eq("_id", medicoAtualizado.getId());
       Document novo = new Document("$set", toDocument(medicoAtualizado));
-      collection.updateOne(filtro, novo);
+      if (collection.updateOne(filtro, novo).getMatchedCount() == 0) {
+        throw new RecursoNaoEncontradoException("Nenhum médico encontrado com o id informado.");
+      }
     } catch (MongoWriteException e) {
       throw traduzir(e);
     }

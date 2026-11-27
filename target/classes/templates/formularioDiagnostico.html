@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Diagnóstico</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao formulario">
+  <h1 th:text="${idEdicao == null} ? 'Registro de Diagnóstico' : 'Edição de Diagnóstico'">Registro de Diagnóstico</h1>
+  <div class="alerta erro" th:if="${medicos.isEmpty() or pacientes.isEmpty()}">
+    Para registrar um diagnóstico, cadastre
+    <a th:if="${medicos.isEmpty()}" th:href="@{/cadastrarMedico}">um médico</a>
+    <span th:if="${medicos.isEmpty() and pacientes.isEmpty()}">e</span>
+    <a th:if="${pacientes.isEmpty()}" th:href="@{/cadastrarPaciente}">um paciente</a>.
+  </div>
+  <form th:action="${idEdicao == null} ? @{/cadastrarDiagnostico} : @{/editarDiagnostico(id=${idEdicao})}"
+        th:object="${diagnostico}" method="post" novalidate>
+    <div class="alerta erro" th:if="${#fields.hasGlobalErrors()}" role="alert">
+      <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></div>
+    </div>
+
+    <h2 class="secao">Informações do atendimento</h2>
+    <div class="grade-campos">
+      <div>
+        <label class="campo" for="medicoId">Médico responsável</label>
+        <select th:field="*{medicoId}" th:errorclass="invalido" required>
+          <option value="">Selecione o médico</option>
+          <option th:each="item : ${medicos}" th:value="${item.id}" th:text="|${item.nome} (CRM ${item.crm})|"></option>
+        </select>
+        <p class="msg-erro" th:errors="*{medicoId}"></p>
+      </div>
+      <div>
+        <label class="campo" for="pacienteId">Paciente</label>
+        <select th:field="*{pacienteId}" th:errorclass="invalido" required>
+          <option value="">Selecione o paciente</option>
+          <option th:each="item : ${pacientes}" th:value="${item.id}" th:text="|${item.nome} (CPF ${item.cpf})|"></option>
+        </select>
+        <p class="msg-erro" th:errors="*{pacienteId}"></p>
+      </div>
+      <div>
+        <label class="campo" for="dataHora">Data e hora do atendimento</label>
+        <input type="datetime-local" step="1" required th:field="*{dataHora}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{dataHora}"></p>
+      </div>
+      <div>
+        <label class="campo" for="tipoAtendimento">Tipo de atendimento</label>
+        <select th:field="*{tipoAtendimento}" th:errorclass="invalido" required>
+          <option value="">Selecione o tipo</option>
+          <option th:each="item : ${tipos}" th:value="${item}" th:text="${item.descricao}"></option>
+        </select>
+        <p class="msg-erro" th:errors="*{tipoAtendimento}"></p>
+      </div>
+      <div>
+        <label class="campo" for="cid10">CID-10 (opcional)</label>
+        <input type="text" maxlength="5" placeholder="Ex. J06.9" th:field="*{cid10}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{cid10}"></p>
+      </div>
+    </div>
+
+    <h2 class="secao">Avaliação clínica</h2>
+    <label class="campo" for="sintomas">Sintomas</label>
+    <textarea th:field="*{sintomas}" th:errorclass="invalido" rows="3" maxlength="4000" required></textarea>
+    <p class="msg-erro" th:errors="*{sintomas}"></p>
+    <label class="campo" for="descricao">Descrição detalhada do diagnóstico</label>
+    <textarea th:field="*{descricao}" th:errorclass="invalido" rows="3" maxlength="4000" required></textarea>
+    <p class="msg-erro" th:errors="*{descricao}"></p>
+
+    <h2 class="secao">Prescrição e observações</h2>
+    <label class="campo" for="medicamentos">Medicamentos receitados</label>
+    <textarea th:field="*{medicamentos}" th:errorclass="invalido" rows="3" maxlength="4000" required placeholder="Se não houve prescrição, informe “Nenhum”."></textarea>
+    <p class="msg-erro" th:errors="*{medicamentos}"></p>
+    <label class="campo" for="observacoes">Observações gerais</label>
+    <textarea th:field="*{observacoes}" th:errorclass="invalido" rows="3" maxlength="4000" required placeholder="Se não houver observações, informe “Nenhuma”."></textarea>
+    <p class="msg-erro" th:errors="*{observacoes}"></p>
+
+    <div class="rodape-form">
+      <a class="voltar" th:href="@{/listarTodosDiagnosticos}">← Voltar à lista</a>
+      <button type="submit" class="botao" th:disabled="${medicos.isEmpty() or pacientes.isEmpty()}">Salvar</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalhes do Diagnóstico</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao formulario">
+  <h1>Detalhes do Diagnóstico</h1>
+  <h2 class="secao">Informações do atendimento</h2>
+  <dl class="dados grade-campos">
+    <div>
+      <dt>Médico responsável</dt>
+      <dd th:text="${medico?.nome} ?: 'Médico indisponível'"></dd>
+    </div>
+    <div>
+      <dt>Paciente</dt>
+      <dd th:text="${paciente.nome}"></dd>
+    </div>
+    <div>
+      <dt>Data e hora</dt>
+      <dd th:text="${#temporals.format(diagnostico.dataHora, 'dd/MM/yyyy HH:mm')}"></dd>
+    </div>
+    <div>
+      <dt>Tipo de atendimento</dt>
+      <dd th:text="${diagnostico.tipoAtendimento.descricao}"></dd>
+    </div>
+    <div>
+      <dt>CID-10</dt>
+      <dd th:text="${diagnostico.cid10} ?: 'Sem código'"></dd>
+    </div>
+  </dl>
+  <h2 class="secao">Avaliação clínica</h2>
+  <dl class="dados">
+    <dt>Sintomas</dt>
+    <dd th:text="${diagnostico.sintomas}"></dd>
+    <dt>Descrição detalhada</dt>
+    <dd th:text="${diagnostico.descricao}"></dd>
+  </dl>
+  <h2 class="secao">Prescrição e observações</h2>
+  <dl class="dados">
+    <dt>Medicamentos receitados</dt>
+    <dd th:text="${diagnostico.medicamentos}"></dd>
+    <dt>Observações gerais</dt>
+    <dd th:text="${diagnostico.observacoes}"></dd>
+  </dl>
+  <div class="rodape-form">
+    <a class="voltar" th:href="@{/listarTodosDiagnosticos}">← Voltar à lista</a>
+    <a class="botao" th:href="@{/editarDiagnostico(id=${diagnostico.id})}">Editar diagnóstico</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro de Paciente</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="cartao formulario">
+  <h1 th:text="${idEdicao == null} ? 'Cadastro de Paciente' : 'Edição de Paciente'">Cadastro de Paciente</h1>
+  <form th:action="${idEdicao == null} ? @{/cadastrarPaciente} : @{/editarPaciente(id=${idEdicao})}"
+        th:object="${paciente}" method="post" novalidate>
+    <h2 class="secao">Dados pessoais</h2>
+    <div class="grade-campos">
+      <div>
+        <label class="campo" for="nome">Nome completo</label>
+        <input type="text" maxlength="120" autocomplete="name" required th:field="*{nome}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{nome}"></p>
+      </div>
+      <div>
+        <label class="campo" for="email">E-mail</label>
+        <input type="email" maxlength="254" autocomplete="email" required th:field="*{email}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{email}"></p>
+      </div>
+      <div>
+        <label class="campo" for="cpf">CPF</label>
+        <input type="text" maxlength="14" inputmode="numeric" placeholder="000.000.000-00" required th:field="*{cpf}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{cpf}"></p>
+      </div>
+      <div>
+        <label class="campo" for="dataNascimento">Data de nascimento</label>
+        <input type="date" required th:field="*{dataNascimento}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{dataNascimento}"></p>
+      </div>
+      <div>
+        <label class="campo" for="telefone">Telefone ou celular</label>
+        <input type="tel" maxlength="20" autocomplete="tel" required th:field="*{telefone}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{telefone}"></p>
+      </div>
+    </div>
+
+    <h2 class="secao">Endereço</h2>
+    <div class="grade-campos">
+      <div>
+        <label class="campo" for="endereco.cep">CEP</label>
+        <input type="text" maxlength="9" inputmode="numeric" autocomplete="postal-code" required th:field="*{endereco.cep}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.cep}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.logradouro">Logradouro</label>
+        <input type="text" maxlength="150" required th:field="*{endereco.logradouro}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.logradouro}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.numero">Número</label>
+        <input type="text" maxlength="20" placeholder="Informe S/N se não houver número" required th:field="*{endereco.numero}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.numero}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.complemento">Complemento (opcional)</label>
+        <input type="text" maxlength="100" th:field="*{endereco.complemento}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.complemento}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.bairro">Bairro</label>
+        <input type="text" maxlength="100" required th:field="*{endereco.bairro}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.bairro}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.cidade">Cidade</label>
+        <input type="text" maxlength="100" required th:field="*{endereco.cidade}" th:errorclass="invalido">
+        <p class="msg-erro" th:errors="*{endereco.cidade}"></p>
+      </div>
+      <div>
+        <label class="campo" for="endereco.uf">UF</label>
+        <select th:field="*{endereco.uf}" th:errorclass="invalido" required>
+          <option value="">Selecione a UF</option>
+          <option th:each="item : ${ufs}" th:value="${item}" th:text="${item}"></option>
+        </select>
+        <p class="msg-erro" th:errors="*{endereco.uf}"></p>
+      </div>
+    </div>
+    <div class="rodape-form">
+      <a class="voltar" th:href="@{/listarTodosPacientes}">← Voltar à lista</a>
+      <button type="submit" class="botao">Salvar</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>
