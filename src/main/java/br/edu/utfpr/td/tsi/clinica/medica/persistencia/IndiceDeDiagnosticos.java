@@ -91,7 +91,6 @@ public class IndiceDeDiagnosticos {
   }
 
   private void refletirAlteracao(Object alteracao) {
-    // O MongoDB já confirmou a gravação. A próxima busca recupera um índice pendente.
     try {
       enviar(alteracao, true);
     } catch (RestClientException ex) {
@@ -104,7 +103,6 @@ public class IndiceDeDiagnosticos {
       return;
     }
 
-    // Este core é exclusivo do banco de diagnósticos configurado para a aplicação.
     enviar(Map.of("delete", Map.of("query", "*:*")), false);
     Query consulta = new Query().cursorBatchSize(TAMANHO_LOTE);
     consulta.fields().include("id", "descricao", "sintomas", "medicamentos");
