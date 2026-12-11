@@ -1,0 +1,129 @@
+CLÍNICA MÉDICA | ROTEIRO DE FALA
+Trabalho 3 de Banco de Dados NoSQL · Ana Beatriz e Leandra
+
+Previsão de 13 minutos, com as pausas da demonstração. Os horários e títulos
+servem para o ensaio. Usem o roteiro do mouse para acompanhar as ações.
+
+ANA BEATRIZ · 0:00–6:30
+
+0:00–1:15 | Do Trabalho 1 ao Trabalho 3
+
+Oi, professor. Eu sou a Ana Beatriz e fiz este trabalho com a Leandra. Antes de
+mostrar a busca nova, vou retomar o que a clínica já conseguia fazer no sistema.
+
+No Trabalho 1, a clínica já cadastrava médicos, com CRM e pelo menos uma
+especialidade. Também dava pra consultar a lista, editar os dados e remover um
+cadastro. No Trabalho 2, entraram os pacientes, com dados de contato e endereço,
+e os diagnósticos. Cada atendimento ficou ligado a um médico e a um paciente.
+A lista já podia ser filtrada por médico, paciente e tipo de atendimento.
+
+No Trabalho 3, a pergunta muda um pouco. E se eu lembrar de uma palavra dos
+sintomas, como “náusea”, e quiser encontrar o atendimento? Agora dá pra digitar
+essa palavra, e o Apache Solr encontra os diagnósticos que têm o termo em um dos
+campos pesquisáveis. Eu vou preparar um atendimento e mostrar os filtros que já
+existiam. Depois, a Leandra vai usar esse mesmo registro pra mostrar a busca nova.
+
+1:15–2:40 | Médicos e pacientes na prática
+
+Aqui em Consultar médicos, dá pra ver o CRM e as especialidades. Eu também tenho
+as opções de editar ou remover. Vou abrir a edição deste médico pra mostrar que
+ele pode ter várias especialidades e precisa ter pelo menos uma.
+
+Agora vou abrir o cadastro de pacientes. Aqui ficam a identificação, o contato
+e o endereço. CEP, logradouro, número, complemento, bairro, cidade e UF têm
+campos separados. Vou tentar salvar com o CEP em branco. Olha a mensagem ao lado
+do campo. Os outros dados continuam preenchidos, então eu completo só o CEP e
+salvo de novo. A paciente aparece na lista e já pode ser usada no atendimento.
+
+2:40–4:20 | O que mudou ao salvar um diagnóstico
+
+Voltando ao IntelliJ, a gente dividiu o projeto em três partes. A tela é feita
+com Thymeleaf e o Spring MVC recebe os dados nos controladores. No domínio ficam
+os modelos e as regras da clínica. Na persistência ficam as classes que gravam
+e consultam o MongoDB e a classe que se comunica com o Solr.
+
+O aviso do CEP que apareceu agora é um exemplo da validação que já existia.
+Neste trabalho, a novidade aparece quando a gente salva um diagnóstico. O
+RegistroClinico grava o documento completo no MongoDB e, logo depois, chama
+indice.atualizar. Essa chamada atualiza o índice do Solr por HTTP.
+
+Aqui em IndiceDeDiagnosticos dá pra ver o que vai pro Solr. São o ID do
+diagnóstico, a descrição, os sintomas e os medicamentos. A gente usa o mesmo
+ID nos dois sistemas. Esse vínculo permite atualizar a entrada certa quando
+o diagnóstico é editado e localizar o documento completo quando uma busca
+encontra aquele ID. Vou registrar um atendimento pra mostrar de onde vêm
+esses dados.
+
+4:20–6:30 | Registro do atendimento e filtros do Trabalho 2
+
+Vou abrir Registrar diagnóstico e selecionar o médico que a gente viu e a
+paciente que acabei de cadastrar. A classe Diagnostico guarda os IDs dos dois,
+e o RegistroClinico verifica se esses cadastros existem antes de salvar.
+
+Vou preencher a data e a hora e escolher Consulta. Os outros tipos são Retorno,
+Emergência e Exame. O CID-10 é opcional, então vou deixar em branco. Pra
+demonstração, vou usar “Otite simulada” na descrição, “Náusea e cefaleia” nos
+sintomas e “Medalfa” no campo de medicamentos, como um nome fictício. Nas
+observações, vou anotar “Atendimento de demonstração”. Vou salvar.
+
+Na listagem, vou deixar o campo de termos em branco e selecionar o médico,
+a paciente e o tipo Consulta. Quando clico em Buscar, esse atendimento
+aparece. Esse filtro já existia no Trabalho 2. Aqui a gente encontrou o
+registro porque sabia quem atendeu, quem foi atendido e o tipo da consulta.
+Leandra, agora mostra como encontrar essa mesma consulta usando só uma palavra.
+
+LEANDRA · 6:30–13:00
+
+6:30–8:30 | Buscar por sintomas, descrição e medicamentos
+
+Oi, professor. Eu sou a Leandra. Vou limpar os filtros que a Bia usou e digitar
+“nausea”, sem acento. Essa palavra foi registrada com acento, e o resultado
+aparece do mesmo jeito. Posso buscar também por “otite”, que está na descrição,
+ou por “medalfa”, que está no campo de medicamentos. Nos três exemplos consigo
+chegar ao mesmo atendimento.
+
+Agora vou buscar “nausea medalfa” e selecionar Consulta no tipo. As duas
+palavras aparecem em campos diferentes, e a consulta continua na lista.
+Se eu trocar o tipo pra Retorno, mantendo os termos, a lista fica vazia.
+Vou voltar pra Consulta e abrir Detalhes. Aqui eu consigo ler o diagnóstico
+completo, inclusive a observação que a Bia digitou.
+
+8:30–10:30 | Como a consulta passa pelo Solr e pelo MongoDB
+
+Aqui no código, o DiagnosticoControle recebe o termo e os filtros da tela.
+O RegistroClinico decide o caminho da consulta. Com o campo de termos vazio,
+a listagem vai direto pro MongoDB. Com uma palavra preenchida, ele pede
+primeiro os IDs ao Solr.
+
+Em IndiceDeDiagnosticos, o pedido pro Solr usa os campos descrição, sintomas
+e medicamentos. Esse trecho com “fl igual a id” pede que venham só os
+identificadores dos resultados. A configuração da consulta também exige que
+todas as palavras digitadas apareçam. Por isso, “nausea” pode estar nos sintomas
+e “medalfa” nos medicamentos do mesmo diagnóstico. No schema.xml, o analisador
+converte as letras pra minúsculas e trata acentos. Foi isso que permitiu
+encontrar “náusea” digitando “nausea”.
+
+Com os IDs em mãos, ConsultaDeDiagnosticos consulta o MongoDB. Aqui no código,
+o “in” limita a consulta aos IDs que vieram do Solr. As condições de médico,
+paciente e tipo entram juntas nessa mesma consulta do MongoDB. É daí que vêm os
+dados completos que a gente acabou de ver na tela.
+
+10:30–12:30 | Editar, excluir e atualizar o índice
+
+Vou voltar pra lista, abrir Editar e trocar os sintomas de “Náusea e cefaleia”
+pra “Vertigem”. Vou salvar e buscar “nausea” de novo. A consulta da nossa
+demonstração saiu desse resultado. Quando eu busco “vertigem”, ela aparece.
+
+O código do RegistroClinico ajuda a explicar o que aconteceu. Primeiro ele
+salva o diagnóstico no MongoDB. Depois chama a atualização no Solr com o mesmo
+ID. Na remoção, ele apaga o documento do MongoDB e pede a exclusão daquele ID
+do índice. Vou remover a nossa consulta e repetir a busca por “vertigem”.
+O atendimento saiu da lista. A paciente continua cadastrada.
+
+12:30–13:00 | Recuperação e encerramento
+
+Se o Solr ficar indisponível, a tela avisa quando a gente tenta buscar por
+palavras. Os cadastros e os filtros por médico, paciente e tipo continuam
+funcionando com o MongoDB. Quando o Solr volta, a próxima busca reconstrói
+o índice pendente a partir do MongoDB. A mesma reconstrução inclui os
+diagnósticos que já existiam no Trabalho 2. Obrigada, professor!

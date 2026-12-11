@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema name="diagnosticos" version="1.6">
+  <uniqueKey>id</uniqueKey>
+
+  <fieldType name="string" class="solr.StrField"/>
+  <fieldType name="long" class="solr.LongPointField"/>
+  <fieldType name="texto" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <tokenizer name="standard"/>
+      <filter name="lowercase"/>
+      <filter name="asciiFolding"/>
+    </analyzer>
+  </fieldType>
+
+  <field name="id" type="string" indexed="true" stored="true" docValues="true" required="true"/>
+  <field name="_version_" type="long" indexed="false" stored="false" docValues="true"/>
+  <field name="descricao" type="texto" indexed="true" stored="false"/>
+  <field name="sintomas" type="texto" indexed="true" stored="false"/>
+  <field name="medicamentos" type="texto" indexed="true" stored="false"/>
+</schema>

@@ -1,0 +1,113 @@
+CLÍNICA MÉDICA | ROTEIRO DO MOUSE
+Trabalho 3 · Ana Beatriz e Leandra · 13 minutos
+
+ANTES DE GRAVAR
+
+1. Inicie MongoDB, Solr e a aplicação conforme o README. Deixe a página
+   http://localhost:8080/clinica.medica/ aberta no navegador.
+2. No IntelliJ, abra o pom.xml da raiz do projeto. Os arquivos Java deste
+   roteiro ficam em src/main/java/br/edu/utfpr/td/tsi/clinica/medica,
+   nos pacotes controle, dominio ou persistencia. Ctrl+G leva à linha citada.
+3. Use dados fictícios. Deixe um médico com especialidade visível na lista,
+   separe os dados e um CPF válido de teste ainda livre para a paciente.
+   Use a mesma sessão na passagem entre as duas falas. Se forem gravar em
+   ambientes diferentes, prepare o mesmo atendimento no ambiente da Leandra.
+4. Ensaie os quatro termos “nausea”, “otite”, “medalfa” e “vertigem”.
+   A busca por “nausea” com tipo Retorno deve ficar vazia no banco de
+   demonstração. Limpe os filtros quando for mostrar a busca isolada.
+5. Para poupar tempo de digitação, deixe estes dados à mão:
+   Descrição: Otite simulada
+   Sintomas: Náusea e cefaleia
+   Medicamentos: Medalfa
+   Observações: Atendimento de demonstração
+   Tipo: Consulta · CID-10 em branco · data e hora à escolha da dupla.
+
+ANA BEATRIZ · 0:00–6:30
+
+0:00–1:15 | Retomada dos trabalhos
+
+“No Trabalho 1” → Comece no menu e aponte para o cartão Médicos.
+“No Trabalho 2” → Passe por Pacientes e Diagnósticos.
+“No Trabalho 3” → Clique em Consultar diagnósticos. Aponte para os três
+filtros e depois para o campo Termos nos sintomas, na descrição ou nos
+medicamentos. Volte ao menu pelo link ← Voltar ao início.
+
+1:15–2:40 | Cadastros
+
+“Aqui em Consultar médicos” → Abra a lista e mostre CRM, especialidades,
+Editar e Remover. Abra Editar para mostrar as opções de especialidade.
+Volte para a lista pelo link ← Voltar e repita para chegar ao menu.
+“Agora vou abrir o cadastro de pacientes” → Clique em Cadastrar paciente.
+Mostre dados de contato e endereço. Preencha os campos obrigatórios com
+os dados de teste, deixando só o CEP vazio.
+“Olha a mensagem” → Clique em Salvar, aponte para “Informe o CEP.” e para um
+campo que permaneceu preenchido. Complete o CEP, salve e mostre a paciente na
+lista. Deixe o nome dela visível antes de trocar de janela.
+
+2:40–4:20 | O que mudou ao salvar um diagnóstico
+
+“A gente dividiu o projeto em três partes” → Mostre a árvore do IntelliJ.
+Aponte para controle e templates, depois dominio e, por último, persistencia.
+“O RegistroClinico grava o documento completo” → Abra RegistroClinico.java,
+linhas 101 a 108. Aponte para insert ou save e depois para indice.atualizar.
+“O que vai pro Solr” → Abra IndiceDeDiagnosticos.java, linhas 138 a 141.
+Mostre o ID e os três campos indexados. Volte ao navegador ao anunciar
+o registro do atendimento.
+
+4:20–6:30 | Registrar e filtrar
+
+“Vou abrir Registrar diagnóstico” → Volte ao navegador e ao menu, clique
+em Registrar diagnóstico e selecione o médico e a paciente usados antes.
+“Vou preencher a data e a hora” → Informe data e hora, selecione Consulta,
+mantenha o CID-10 vazio e preencha os quatro textos de teste. Clique em Salvar.
+“Vou deixar o campo de termos em branco” → Na listagem, selecione o médico,
+a paciente e Consulta. Clique em Buscar. Aponte os três valores na linha do
+atendimento. Mantenha a lista filtrada enquanto passa a fala para a Leandra.
+
+LEANDRA · 6:30–13:00
+
+6:30–8:30 | O que a busca encontra
+
+“Vou limpar os filtros” → Clique em Limpar filtros. Digite “nausea”, clique
+em Buscar e aponte a linha. Troque o texto por “otite”, busque e repita com
+“medalfa”. Envie a busca em cada troca.
+“Agora vou buscar ‘nausea medalfa’” → Digite as duas palavras, selecione
+Consulta e clique em Buscar. Troque para Retorno, clique em Buscar e mostre
+a mensagem de resultado vazio.
+“Vou voltar pra Consulta e abrir Detalhes” → Selecione Consulta, clique em
+Buscar e abra Detalhes. Aponte os três campos pesquisáveis e a observação.
+
+8:30–10:30 | Do termo aos documentos completos
+
+“O DiagnosticoControle recebe o termo” → Abra DiagnosticoControle.java,
+linha 59, e mostre os parâmetros. Na linha 81, aponte a chamada do serviço.
+“Com o campo de termos vazio” → Abra RegistroClinico.java, linha 53. Na
+linha 55, aponte a chamada ao índice para a busca com termo.
+“Esse trecho com ‘fl igual a id’” → Abra IndiceDeDiagnosticos.java, linha
+70. Na linha 30, mostre a lista de campos e q.op=AND ao explicar por que
+a busca exige as duas palavras. Depois abra solr/conf/schema.xml, linhas 10
+e 11, e aponte para lowercase e asciiFolding.
+“O ‘in’ limita a consulta aos IDs” → Abra ConsultaDeDiagnosticos.java,
+linha 36. Aponte também para os três filtros nas linhas 24, 27 e 30 e,
+por último, para mongo.find na linha 38.
+
+10:30–12:30 | Atualização do índice
+
+“Vou voltar pra lista, abrir Editar” → Volte ao navegador. Clique em
+← Voltar à lista e abra Editar na linha da consulta criada na gravação.
+Substitua todo o texto de Sintomas por “Vertigem” e salve.
+“Vou buscar ‘nausea’ de novo” → Busque “nausea” e mostre que a consulta
+saiu do resultado. Busque “vertigem” e localize a consulta novamente.
+“Primeiro ele salva o diagnóstico no MongoDB” → Mostre RegistroClinico.java,
+linhas 101 a 114. Aponte para insert/save e indice.atualizar, depois para
+deleteById e indice.remover.
+“Vou remover a nossa consulta” → Volte à linha encontrada por “vertigem”,
+clique em Remover e confirme. Na listagem, digite “vertigem” novamente e
+clique em Buscar. Para mostrar o cadastro da paciente, volte ao menu e
+abra Consultar pacientes.
+
+12:30–13:00 | Encerramento
+
+“Quando o Solr volta” → Mostre IndiceDeDiagnosticos.java, linha 102, início
+de garantirIndice, ou permaneça com a tela do sistema aberta. A explicação
+do fluxo cabe na fala final, com os dois serviços rodando durante a gravação.
