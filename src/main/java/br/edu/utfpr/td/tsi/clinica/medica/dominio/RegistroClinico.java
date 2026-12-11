@@ -85,7 +85,6 @@ public class RegistroClinico {
     }
   }
 
-  // A verificação dos vínculos e a gravação/exclusão usam o mesmo bloqueio no servidor.
   public synchronized void salvarDiagnostico(String id, Diagnostico diagnostico) {
     if (medicos.encontrar(diagnostico.getMedicoId()) == null) {
       throw new ValidacaoException("O médico selecionado não está mais cadastrado.");
