@@ -53,7 +53,7 @@ select:focus-visible, textarea:focus-visible {
 
 label.campo { display: block; margin: 16px 0 6px; font-size: .85rem; font-weight: 600; color: var(--titulo); }
 input[type=text], input[type=email], input[type=tel], input[type=date],
-input[type=datetime-local], select, textarea {
+input[type=datetime-local], input[type=search], select, textarea {
   min-width: 0;
   width: 100%; padding: 11px 14px; border: 1px solid var(--borda); border-radius: 10px;
   background: #fff; font: inherit; color: var(--texto);

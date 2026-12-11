@@ -18,7 +18,7 @@ public class ConsultaDeDiagnosticos {
     this.mongo = mongo;
   }
 
-  public List<Diagnostico> listar(String medicoId, String pacienteId, TipoAtendimento tipo) {
+  public List<Diagnostico> listar(String medicoId, String pacienteId, TipoAtendimento tipo, List<String> ids) {
     Query consulta = new Query().with(Sort.by(Sort.Direction.DESC, "dataHora", "id"));
     if (medicoId != null && !medicoId.isBlank()) {
       consulta.addCriteria(Criteria.where("medicoId").is(medicoId));
@@ -28,6 +28,12 @@ public class ConsultaDeDiagnosticos {
     }
     if (tipo != null) {
       consulta.addCriteria(Criteria.where("tipoAtendimento").is(tipo));
+    }
+    if (ids != null) {
+      if (ids.isEmpty()) {
+        return List.of();
+      }
+      consulta.addCriteria(Criteria.where("id").in(ids));
     }
     return mongo.find(consulta, Diagnostico.class);
   }

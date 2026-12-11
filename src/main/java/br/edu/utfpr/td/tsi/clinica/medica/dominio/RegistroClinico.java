@@ -1,6 +1,8 @@
 package br.edu.utfpr.td.tsi.clinica.medica.dominio;
 
+import br.edu.utfpr.td.tsi.clinica.medica.persistencia.ConsultaDeDiagnosticos;
 import br.edu.utfpr.td.tsi.clinica.medica.persistencia.DiagnosticoRepository;
+import br.edu.utfpr.td.tsi.clinica.medica.persistencia.IndiceDeDiagnosticos;
 import br.edu.utfpr.td.tsi.clinica.medica.persistencia.MedicoDao;
 import br.edu.utfpr.td.tsi.clinica.medica.persistencia.PacienteRepository;
 import org.springframework.dao.DuplicateKeyException;
@@ -18,15 +20,20 @@ public class RegistroClinico {
   private final MedicoDao medicos;
   private final PacienteRepository pacientes;
   private final DiagnosticoRepository diagnosticos;
+  private final ConsultaDeDiagnosticos consulta;
+  private final IndiceDeDiagnosticos indice;
   private final MongoTemplate mongo;
   private boolean indiceCpfCriado;
 
   public RegistroClinico(MedicoDao medicos, PacienteRepository pacientes,
-      DiagnosticoRepository diagnosticos, MongoTemplate mongo) {
+      DiagnosticoRepository diagnosticos, MongoTemplate mongo, ConsultaDeDiagnosticos consulta,
+      IndiceDeDiagnosticos indice) {
     this.medicos = medicos;
     this.pacientes = pacientes;
     this.diagnosticos = diagnosticos;
     this.mongo = mongo;
+    this.consulta = consulta;
+    this.indice = indice;
   }
 
   public List<Paciente> listarPacientes() {
@@ -41,6 +48,12 @@ public class RegistroClinico {
   public Diagnostico buscarDiagnostico(String id) {
     return diagnosticos.findById(id).orElseThrow(
         () -> new RecursoNaoEncontradoException("Diagnóstico não encontrado."));
+  }
+
+  public synchronized List<Diagnostico> listarDiagnosticos(String medicoId, String pacienteId,
+      TipoAtendimento tipo, String termo) {
+    List<String> ids = termo.isEmpty() ? null : indice.buscarIds(termo);
+    return consulta.listar(medicoId, pacienteId, tipo, ids);
   }
 
   public synchronized void salvarPaciente(String id, Paciente paciente) {
@@ -92,11 +105,13 @@ public class RegistroClinico {
       diagnostico.setId(id);
       diagnosticos.save(diagnostico);
     }
+    indice.atualizar(diagnostico);
   }
 
   public synchronized void removerDiagnostico(String id) {
     buscarDiagnostico(id);
     diagnosticos.deleteById(id);
+    indice.remover(id);
   }
 
   public synchronized void removerPaciente(String id) {

@@ -6,10 +6,13 @@ import br.edu.utfpr.td.tsi.clinica.medica.dominio.Paciente;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.RegistroClinico;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.TipoAtendimento;
 import br.edu.utfpr.td.tsi.clinica.medica.dominio.ValidacaoException;
-import br.edu.utfpr.td.tsi.clinica.medica.persistencia.ConsultaDeDiagnosticos;
+import br.edu.utfpr.td.tsi.clinica.medica.persistencia.BuscaTextualIndisponivelException;
+import br.edu.utfpr.td.tsi.clinica.medica.persistencia.IndiceDeDiagnosticos;
 import br.edu.utfpr.td.tsi.clinica.medica.persistencia.MedicoDao;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,13 +31,10 @@ import java.util.stream.Collectors;
 public class DiagnosticoControle {
   private final RegistroClinico registro;
   private final MedicoDao medicos;
-  private final ConsultaDeDiagnosticos consulta;
 
-  public DiagnosticoControle(RegistroClinico registro, MedicoDao medicos,
-      ConsultaDeDiagnosticos consulta) {
+  public DiagnosticoControle(RegistroClinico registro, MedicoDao medicos) {
     this.registro = registro;
     this.medicos = medicos;
-    this.consulta = consulta;
   }
 
   @InitBinder("diagnostico")
@@ -59,7 +59,9 @@ public class DiagnosticoControle {
   @GetMapping("/listarTodosDiagnosticos")
   public String listar(@RequestParam(required = false) String medicoId,
       @RequestParam(required = false) String pacienteId,
-      @RequestParam(required = false) TipoAtendimento tipo, Model model) {
+      @RequestParam(required = false) TipoAtendimento tipo,
+      @RequestParam(defaultValue = "") String termo, Model model, HttpServletResponse resposta) {
+    termo = termo.strip();
     List<Medico> listaMedicos = medicos.listarTodos();
     List<Paciente> listaPacientes = registro.listarPacientes();
     model.addAttribute("medicos", listaMedicos);
@@ -69,12 +71,26 @@ public class DiagnosticoControle {
         .collect(Collectors.toMap(Medico::getId, Medico::getNome)));
     model.addAttribute("nomesPacientes", listaPacientes.stream()
         .collect(Collectors.toMap(Paciente::getId, Paciente::getNome)));
-    model.addAttribute("diagnosticos", consulta.listar(medicoId, pacienteId, tipo));
+    model.addAttribute("diagnosticos", List.of());
+    int limite = IndiceDeDiagnosticos.LIMITE_TERMO;
+    if (termo.length() > limite) {
+      resposta.setStatus(HttpStatus.BAD_REQUEST.value());
+      model.addAttribute("erroBusca", "Use até " + limite + " caracteres na busca por termos.");
+    } else {
+      try {
+        model.addAttribute("diagnosticos", registro.listarDiagnosticos(medicoId, pacienteId, tipo, termo));
+      } catch (BuscaTextualIndisponivelException ex) {
+        resposta.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
+        model.addAttribute("erroBusca", ex.getMessage());
+      }
+    }
+    model.addAttribute("termo", termo);
+    model.addAttribute("limiteTermo", limite);
     model.addAttribute("medicoId", medicoId);
     model.addAttribute("pacienteId", pacienteId);
     model.addAttribute("tipo", tipo);
     model.addAttribute("filtrado", (medicoId != null && !medicoId.isBlank())
-        || (pacienteId != null && !pacienteId.isBlank()) || tipo != null);
+        || (pacienteId != null && !pacienteId.isBlank()) || tipo != null || !termo.isEmpty());
     return "listagemTodosDiagnosticos";
   }
 
